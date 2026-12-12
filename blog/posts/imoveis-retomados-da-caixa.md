@@ -1,13 +1,13 @@
 ---
 title: "Imóveis retomados da Caixa: o que são e como chegam à venda"
 slug: "imoveis-retomados-da-caixa"
-description: "Imóveis retomados da Caixa: de onde vêm, por que vão a leilão, quanto vale o lance no 1º e no 2º leilão e o que conferir antes de comprar para morar."
+description: "Imóveis retomados da Caixa: de onde vêm, como chegam ao leilão, por que a regra não fixa desconto e o que conferir antes de comprar para morar."
 keywordPrincipal: "imóveis retomados da Caixa"
 publishedAt: "2026-11-02"
-updatedAt: "2026-11-09"
+updatedAt: "2026-12-12"
 author: "Equipe Argos"
 reviewedBy: "Equipe editorial Argos"
-reviewedAt: "2026-11-09"
+reviewedAt: "2026-12-12"
 reviewType: "Revisão editorial e checagem de fontes"
 sources:
   - title: "Senado Federal: Lei 9.514/1997, alienação fiduciária de imóveis (texto compilado)"
@@ -35,7 +35,9 @@ faq:
 
 Imóveis retomados da Caixa são casas e apartamentos de pessoas que financiaram pelo banco e não conseguiram continuar pagando. O imóvel voltou para a Caixa, que precisa vendê-lo: o banco não quer a casa, quer o dinheiro de volta. Até chegar a você, ele passou por um caminho com regras próprias: até dois leilões e mais de uma chance para quem devia pôr as contas em dia.
 
-*Regras conferidas em 9 de novembro de 2026 no portal de legislação do Senado.*
+Num [vídeo curto do canal Gêmeos Investem](https://www.youtube.com/watch?v=Nm3Dty6FO1c), publicado em 12 de dezembro de 2026, aparece a mesma ideia: "o banco ele não tá interessado em ter imóvel. O banco quer liquidez, quer dinheiro." Em seguida, o vídeo fala em leiloar "no preço que for, 50% de desconto". A conta que completa essa fala: no imóvel de moradia, a regra do leilão não fala em porcentagem, e o preço é só uma parte do que você paga até a chave.
+
+*Regras conferidas em 12 de dezembro de 2026 no portal de legislação do Senado.*
 
 ## O que são imóveis retomados da Caixa?
 
@@ -81,6 +83,14 @@ E se o lance passa do que a pessoa devia, a diferença não fica com o banco. Em
 | Mínimo do 2º leilão | R$ 160.000 |
 
 Nesse caso, se ninguém der pelo menos R$ 160.000 no 2º leilão, a dívida acaba e o imóvel fica com o banco, que vende depois.
+
+## Imóvel retomado sai pela metade do preço?
+
+**Resposta direta.** No imóvel de moradia financiado, a regra do leilão não fixa um desconto: ela fixa o mínimo de cada leilão. No 1º, o valor do imóvel no contrato (ou o que a prefeitura usa para o ITBI, se for maior); no 2º, a dívida com os custos que vieram com ela. O que não vende nos dois leilões o banco vende pelo preço que decidir.
+
+Nenhum desses mínimos é uma porcentagem que vale para todos: cada um sai das contas daquele imóvel.
+
+E o preço que aparece no anúncio não é o que você paga até a chave. Por fora dele podem entrar o ITBI, que cada prefeitura cobra do seu jeito, a escritura e o registro no cartório, que mudam de estado para estado, as dívidas de condomínio e IPTU, se ficarem com você, e, com o imóvel ocupado, o tempo e o custo da desocupação. Cada um desses custos, com o momento em que sai do bolso, está em [quanto custa comprar imóvel em leilão](/blog/quanto-custa-comprar-imovel-em-leilao/).
 
 ## O antigo dono pode comprar o imóvel de volta?
 
