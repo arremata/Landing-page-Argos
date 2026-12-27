@@ -29,7 +29,17 @@ Exportações do Search Console (Desempenho, pesquisa Web, últimos 3 meses:
 Indexação em 24/12: 263 páginas indexadas e 79 não indexadas (32 com
 redirecionamento, 22 com `noindex`, 25 rastreadas e não indexadas). O salto de
 133 para 263 indexadas ocorreu em 21/12, coincidente com as páginas de
-`/imoveis/caixa/`; a exportação não lista as URLs.
+`/imoveis/caixa/`; a exportação geral não lista as URLs indexadas.
+
+As listas por motivo mostram que blog e dicionário não aparecem entre os dois
+grupos abaixo:
+
+- `noindex` (22): todas páginas de cidade com menos de 3 imóveis, bloqueio
+  intencional, e nenhuma está no `sitemap-imoveis.xml`.
+- Rastreada e não indexada (25): 22 páginas de imóvel, 2 de cidade (Sarandi e
+  Cianorte) e 1 do app (`app.argosleiloes.com.br/imovel/22`). Hipótese: pouco
+  conteúdo próprio nas páginas do catálogo. No app, quem não tem conta vê só a
+  tela de entrada.
 
 Blog: 1.447 impressões e 3 cliques. Dicionário: 1.215 e 5. Home: 42 e 6.
 `/imoveis/caixa/`: 5 impressões, ainda cedo para avaliar. Celular concentra 11
