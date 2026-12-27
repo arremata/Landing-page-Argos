@@ -12,6 +12,7 @@ const GLOSSARY_ENRICHMENT = {
     checks: ['Datas de abertura e encerramento', 'Valor mínimo e regra para novos lances', 'Formas de pagamento e despesas adicionais'],
   },
   leilao_sfi: {
+    searchTitle: 'Leilão SFI da Caixa: o que é e como são as rodadas | Argos',
     detail: [
       'SFI significa Sistema de Financiamento Imobiliário. Nessa modalidade, o imóvel dado em alienação fiduciária pode ir a leilão depois que a propriedade é consolidada em nome do credor.',
       'A primeira e a segunda rodada podem ter valores mínimos diferentes. A ficha do imóvel e o edital identificam a rodada atual, as datas e as condições de pagamento aceitas.',
