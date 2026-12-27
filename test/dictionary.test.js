@@ -117,3 +117,12 @@ test('metadados usam o endereço solicitado pelo ambiente de build', () => {
   const meta = dictionaryMeta(null, 'https://preview.example');
   assert.equal(meta.canonical, 'https://preview.example/dicionario');
 });
+
+test('descrição de busca dos verbetes usa frases inteiras de até 155 caracteres', () => {
+  for (const key of Object.keys(GLOSSARY)) {
+    const { description } = dictionaryMeta(key, 'https://www.argosleiloes.com.br');
+    assert.ok(description.length <= 155, `${key}: descrição com ${description.length} caracteres`);
+    assert.ok(!description.endsWith('…'), `${key}: descrição cortada no meio da frase`);
+    assert.match(description, /[.!?]$/, `${key}: descrição não termina em frase completa`);
+  }
+});

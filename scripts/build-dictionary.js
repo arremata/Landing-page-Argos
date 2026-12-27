@@ -167,6 +167,21 @@ function clip(text, max = 158) {
   return `${text.slice(0, max - 1).replace(/\s+\S*$/, '')}…`;
 }
 
+// Descrição para o resultado de busca: frases inteiras, sem reticências.
+// Começa pela definição curta e acrescenta frases do detalhe enquanto couberem.
+function metaDescription(entry, max = 155) {
+  if (entry.metaDescription) return entry.metaDescription;
+  const sentences = entry.detail.join(' ').match(/[^.!?]+[.!?]+/g) || [];
+  let text = entry.body.trim();
+  if (text.length > max) return clip(text, max);
+  for (const sentence of sentences) {
+    const next = `${text} ${sentence.trim()}`;
+    if (next.length > max) break;
+    text = next;
+  }
+  return text;
+}
+
 function dictionaryMeta(key, siteUrl) {
   if (!key) {
     return {
@@ -182,7 +197,7 @@ function dictionaryMeta(key, siteUrl) {
     : `${entry.term}: o que é no leilão da Caixa | Argos`);
   return {
     title,
-    description: clip(`${entry.body} ${entry.detail[0]}`),
+    description: metaDescription(entry),
     canonical: `${siteUrl}${entry.path}`,
     index: isIndexableTerm(key),
   };
