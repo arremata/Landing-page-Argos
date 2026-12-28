@@ -53,7 +53,9 @@ test('HTML inicial do imóvel traz título, local, tipo, preço, modalidade, fot
   assert.match(html, /<script src="\/lp\/imoveis\.js" defer><\/script>/);
   // A foto vem antes do título.
   assert.ok(html.indexOf('class="imovel_photo"') < html.indexOf('<h1'));
-  assert.match(html, /consultados pelo Argos em 21\/10\/2026/);
+  // A API do exemplo não informa a data da consulta: a página não inventa uma.
+  assert.match(html, /publicados pela Caixa Econômica Federal\. Preço/);
+  assert.doesNotMatch(html, /consultados pelo Argos em/);
   assert.match(html, /confirmados nas condições oficiais da venda/);
   assert.match(html, /não tem vínculo com a Caixa Econômica Federal/);
   assert.match(html, /data-evento="view_property"/);
@@ -145,6 +147,42 @@ test('sitemap de imóveis só tem URLs canônicas indexáveis e sem data fabrica
     assert.match(html, /content="index, follow"/);
     assert.ok(html.includes(`<link rel="canonical" href="${url}">`));
   }
+});
+
+test('venda encerrada sai das listas e do sitemap, mas mantém a página com aviso', () => {
+  const later = new Date('2026-11-06T12:00:00-03:00'); // depois da 2ª rodada do 101, antes do 103 e 104
+  const result = renderCatalog(properties, { now: later });
+  const route = '/imoveis/caixa/curitiba-pr/apartamento-101/';
+  const html = result.files.get(route);
+  assert.match(html, /Venda encerrada/);
+  assert.match(html, /<meta name="robots" content="noindex, follow">/);
+  assert.match(html, /Último valor mínimo publicado/);
+  assert.doesNotMatch(html, /Valor mínimo da rodada vigente|class="imovel_bar"|A Caixa oferece o/);
+  assert.equal(schemaOf(html)[0]['@graph'][0].offers, undefined);
+  assert.ok(!result.urls.includes(`${SITE}${route}`));
+  for (const [listRoute, listHtml] of result.files) {
+    if (!/-\d+\/$/.test(listRoute)) assert.ok(!listHtml.includes(`href="${route}"`), listRoute);
+  }
+  const curitiba = result.files.get('/imoveis/caixa/curitiba-pr/');
+  assert.equal(schemaOf(curitiba)[0]['@graph'][0].mainEntity.numberOfItems, 4);
+  // Imóvel aberto e imóvel sem data continuam como antes.
+  assert.match(result.files.get('/imoveis/caixa/curitiba-pr/casa-102/'), /content="index, follow"/);
+});
+
+test('cidade e estado sem venda aberta continuam no ar, vazios e fora do índice', () => {
+  const only = normalizeCatalog([raw[0]]);
+  const result = renderCatalog(only, { now: new Date('2026-12-28T12:00:00-03:00') });
+  assert.deepEqual(result.urls, []);
+  for (const route of ['/imoveis/caixa/curitiba-pr/', '/imoveis/caixa/parana/', '/imoveis/caixa/']) {
+    assert.match(result.files.get(route), /noindex, follow/, route);
+  }
+  assert.match(result.files.get('/imoveis/caixa/curitiba-pr/'), /Nenhum imóvel da Caixa com venda aberta em Curitiba\/PR/);
+});
+
+test('data da consulta vem da coleta mais recente, nunca da data do build', () => {
+  const dated = raw.slice(0, 2).map((p, i) => ({ ...p, lastSeenAt: `2026-10-${19 + i}T12:00:00-03:00` }));
+  const result = renderCatalog(normalizeCatalog(dated), { now: NOW });
+  assert.match(result.files.get('/imoveis/caixa/curitiba-pr/'), /consultados pelo Argos em 20\/10\/2026/);
 });
 
 test('catálogo vazio gera só a página de busca, fora do índice', () => {
