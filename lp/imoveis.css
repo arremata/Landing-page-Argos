@@ -154,6 +154,37 @@ body { background: var(--white); color: var(--text); }
 .imovel_benefits .card { display: flex; flex-direction: column; gap: var(--sp-2); padding: var(--sp-6); }
 .imoveis_more { margin-top: var(--sp-6); }
 
+/* Conta até a chave: texto ao lado da tabela no computador, empilhados no celular */
+.imovel_cost-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 420px);
+  gap: var(--sp-8);
+  align-items: start;
+}
+.imovel_cost-layout .section_header { margin-bottom: 0; }
+.imovel_cost { display: flex; flex-direction: column; gap: var(--sp-5); padding: var(--sp-6); }
+.imovel_cost-table { width: 100%; border-collapse: collapse; font-size: 15px; }
+.imovel_cost-table caption { margin-bottom: var(--sp-2); text-align: left; }
+.imovel_cost-table th { padding: var(--sp-2) var(--sp-3) var(--sp-2) 0; font-weight: 500; color: var(--text-2); text-align: left; }
+.imovel_cost-table td { padding: var(--sp-2) 0; font-weight: 600; color: var(--text); text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.imovel_cost-table tbody tr { border-bottom: 1px solid var(--border-light); }
+.imovel_cost-table tfoot th,
+.imovel_cost-table tfoot td { padding-top: var(--sp-3); font-family: var(--font-display); font-size: 18px; font-weight: 700; color: var(--text); }
+
+/* O que conferir: um cartão por situação, cada um com o guia que explica */
+.imovel_guides {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+  gap: var(--sp-4);
+  list-style: none;
+}
+.imovel_guides .card { display: flex; flex-direction: column; gap: var(--sp-2); padding: var(--sp-6); }
+.imovel_guides .card a { margin-top: auto; }
+
+/* Guias da página da cidade */
+.imoveis_guide-links { display: flex; flex-direction: column; gap: var(--sp-2); font-size: 15px; }
+.section_cidade .max-width-small h3 { margin-top: var(--sp-4); }
+
 /* Barra fixa do celular: o caminho para o Argos fica sempre à mão, sem cobrir
    o conteúdo (o corpo ganha o espaço dela embaixo). */
 .imovel_bar { display: none; }
@@ -226,6 +257,7 @@ body { background: var(--white); color: var(--text); }
   body:has(.imovel_bar) { padding-bottom: 88px; }
   .imovel_component { grid-template-columns: minmax(0, 1fr); grid-template-areas: "main" "price" "details"; gap: var(--sp-6); }
   .imovel_price { position: static; }
+  .imovel_cost-layout { grid-template-columns: minmax(0, 1fr); gap: var(--sp-6); }
 }
 
 /* No celular, Guias e Assistência ficam no rodapé: o menu cabe numa linha. */

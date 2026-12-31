@@ -172,6 +172,8 @@ function normalizeProperty(raw) {
     acceptsFgts: typeof raw.acceptsFgts === 'boolean' ? raw.acceptsFgts : null,
     acceptsFinancing: typeof raw.acceptsFinancing === 'boolean' ? raw.acceptsFinancing : null,
     photoUrl: isHttps(raw.photoUrl) ? raw.photoUrl : null,
+    itbiRate: positive(raw.itbiRate) && raw.itbiRate < 0.2 ? Number(raw.itbiRate) : null,
+    itbiEstimated: raw.itbiEstimated !== false,
     path: `${BASE_PATH}${citySlug}/${slugify(type) || 'imovel'}-${id}/`,
   };
 }
@@ -242,6 +244,120 @@ function summaryOf(p) {
   const payment = [paymentLabel(p.acceptsFinancing, 'aceita financiamento', 'não aceita financiamento'), paymentLabel(p.acceptsFgts, 'aceita FGTS', 'não aceita FGTS')].filter(Boolean);
   if (payment.length) sentences.push(`Segundo a Caixa, o imóvel ${payment.join(' e ')}.`);
   return sentences.join(' ');
+}
+
+// ---------------------------------------------------------------------------
+// Conta até a chave (os mesmos padrões da análise do app)
+// ---------------------------------------------------------------------------
+//
+// Espelha a conta inicial de frontend/src/components/PropertyDetail.jsx no
+// repositório leilao-br, para que a página pública e o app mostrem o mesmo
+// número antes de a pessoa ajustar qualquer coisa: lance no valor mínimo, ITBI
+// com a alíquota do catálogo, registro pela alíquota do estado, reserva de
+// desocupação de R$ 5.000 (zero se a Caixa diz que está desocupado) e reforma
+// leve de R$ 8 a 12 mil conforme a área (terreno sem reforma). Comissão do
+// leiloeiro só entra no app, quando o edital informa o percentual; aqui ela fica
+// fora do total e a página diz isso. Se o app mudar essas premissas, mude aqui.
+
+const REGISTRATION_RATES = { PR: 0.008, SP: 0.009, RJ: 0.0085, MG: 0.0075, RS: 0.007, SC: 0.007, DF: 0.008, BA: 0.008, GO: 0.0075 };
+const DEFAULT_REGISTRATION_RATE = 0.0075;
+const EVICTION_RESERVE = 5000;
+
+function registrationRateOf(uf) {
+  return REGISTRATION_RATES[uf] || DEFAULT_REGISTRATION_RATE;
+}
+
+function isLandType(type) {
+  return /terreno|lote|gleba/i.test(type || '');
+}
+
+function lightRenovationOf(p) {
+  if (isLandType(p.type) || !p.area) return 0;
+  return Math.round(Math.min(12000, Math.max(8000, 8000 + ((p.area - 50) / 70) * 4000)));
+}
+
+function percent(rate) {
+  return `${(rate * 100).toLocaleString('pt-BR', { maximumFractionDigits: 2 })}%`;
+}
+
+// Linhas da conta inicial. Null quando não há valor mínimo para partir.
+function costPlan(p) {
+  if (!p.price) return null;
+  const rows = [{ label: p.modality.key === 'venda-direta' ? 'Preço de venda' : 'Valor mínimo', value: p.price }];
+  if (p.itbiRate) {
+    rows.push({ label: `${p.itbiEstimated ? 'ITBI estimado' : 'ITBI'} em ${p.city} (${percent(p.itbiRate)})`, value: Math.round(p.price * p.itbiRate) });
+  }
+  const registration = registrationRateOf(p.uf);
+  rows.push({ label: `Registro em cartório (${percent(registration)})`, value: Math.round(p.price * registration) });
+  rows.push({
+    label: p.occupancy === 'vacant' ? 'Desocupação (a Caixa informa que está desocupado)' : 'Reserva para desocupação',
+    value: p.occupancy === 'vacant' ? 0 : EVICTION_RESERVE,
+  });
+  const renovation = lightRenovationOf(p);
+  if (renovation) rows.push({ label: 'Reforma leve (pintura e ajustes)', value: renovation });
+  const total = rows.reduce((sum, row) => sum + row.value, 0);
+  return { rows, total, extra: total - p.price, commission: p.modality.key === 'venda-direta' ? 'none' : 'unknown' };
+}
+
+// ---------------------------------------------------------------------------
+// Guias do blog ligados à situação do imóvel e da cidade
+// ---------------------------------------------------------------------------
+
+const CITY_GUIDES = {
+  'curitiba-pr': { path: '/blog/itbi-em-curitiba/', label: 'ITBI em Curitiba: quanto é e quem paga menos' },
+  'sao-paulo-sp': { path: '/blog/itbi-em-sao-paulo/', label: 'ITBI em São Paulo' },
+};
+
+function propertyGuides(p) {
+  const guides = [];
+  if (p.occupancy !== 'vacant') {
+    guides.push({
+      title: p.occupancy === 'occupied' ? 'O imóvel está ocupado' : 'A ocupação não foi informada',
+      text: p.occupancy === 'occupied'
+        ? 'A Caixa informa que há alguém morando. Antes do lance, entenda como funciona a desocupação, quanto tempo pode levar e quanto reservar.'
+        : 'Sem essa informação, trate o imóvel como possivelmente ocupado e confirme a situação antes do lance.',
+      path: '/blog/imovel-de-leilao-ocupado-desocupacao/', link: 'Imóvel de leilão ocupado: como funciona a desocupação',
+    });
+  }
+  if (p.acceptsFgts === true) {
+    guides.push({ title: 'Aceita FGTS', text: 'Segundo a Caixa, dá para usar o FGTS nesta compra, desde que você cumpra as regras do fundo.', path: '/blog/fgts-em-leilao-da-caixa/', link: 'Como usar o FGTS em imóvel da Caixa' });
+  } else if (p.acceptsFgts === false) {
+    guides.push({ title: 'Não aceita FGTS', text: 'Segundo a Caixa, o FGTS não pode ser usado nesta compra. Planeje o pagamento com recursos próprios ou financiamento, se aceito.', path: '/blog/como-usar-o-fgts-para-comprar-imovel/', link: 'Quando o FGTS pode ser usado na compra' });
+  }
+  if (p.acceptsFinancing === true) {
+    guides.push({ title: 'Aceita financiamento', text: 'Segundo a Caixa, o imóvel pode ser financiado. A aprovação do crédito é feita pelo banco, na análise de cada pessoa.', path: '/blog/como-financiar-imovel-de-leilao/', link: 'Como financiar um imóvel de leilão' });
+  } else if (p.acceptsFinancing === false) {
+    guides.push({ title: 'Não aceita financiamento', text: 'Segundo a Caixa, a compra precisa ser paga à vista. Some o valor e os custos antes de decidir.', path: '/blog/quanto-custa-comprar-imovel-em-leilao/', link: 'Quanto custa comprar um imóvel em leilão' });
+  }
+  const modality = {
+    leilao: { title: 'Venda em leilão', text: 'Data marcada e disputa de lances a partir do valor mínimo da rodada. Pode haver 1ª e 2ª rodada.', path: '/blog/leilao-de-imoveis-da-caixa-como-funciona/', link: 'Leilão de imóveis da Caixa: como funciona' },
+    licitacao: { title: 'Venda em licitação aberta', text: 'Em data definida, cada participante apresenta sua proposta. As regras estão nas condições publicadas pela Caixa.', path: '/como-funciona/#modalidades', link: 'Leilão, licitação aberta e venda direta' },
+    'venda-direta': { title: 'Venda direta', text: 'Não há disputa de lances nem comissão de leiloeiro: a primeira proposta válida fica com o imóvel.', path: '/como-funciona/#modalidades', link: 'Leilão, licitação aberta e venda direta' },
+  }[p.modality.key];
+  if (modality) guides.push(modality);
+  const city = CITY_GUIDES[p.citySlug];
+  guides.push(city
+    ? { title: `ITBI em ${p.city}`, text: 'O imposto da transmissão é pago à prefeitura e entra na conta antes da escritura.', path: city.path, link: city.label }
+    : { title: 'ITBI e cartório', text: 'O imposto da transmissão e o registro são pagos por quem compra e entram na conta antes da chave.', path: '/blog/itbi-imovel-de-leilao/', link: 'ITBI de imóvel de leilão' });
+  guides.push({ title: 'Edital e matrícula', text: 'As regras da venda e a situação do imóvel no cartório prevalecem sobre qualquer resumo, inclusive este.', path: '/blog/como-ler-edital-de-leilao-e-matricula/', link: 'Como ler o edital e a matrícula' });
+  return guides;
+}
+
+function median(values) {
+  if (!values.length) return null;
+  const sorted = [...values].sort((a, b) => a - b);
+  const middle = Math.floor(sorted.length / 2);
+  return sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
+}
+
+// Até 4 imóveis da mesma cidade com o preço mais próximo, para ligar as páginas.
+function similarProperties(p, cityItems) {
+  return cityItems
+    .filter(other => other.id !== p.id)
+    .sort((a, b) => (a.type === p.type ? 0 : 1) - (b.type === p.type ? 0 : 1)
+      || Math.abs((a.price || 0) - (p.price || 0)) - Math.abs((b.price || 0) - (p.price || 0))
+      || a.id - b.id)
+    .slice(0, 4);
 }
 
 // ---------------------------------------------------------------------------
@@ -461,14 +577,44 @@ function renderProperty(p, ctx) {
           </div>
         </div>`);
 
+  const plan = costPlan(p);
+  const costs = plan ? section('custo', `
+        <div class="imovel_cost-layout">
+          <div class="section_header max-width-small">
+            <span class="text-style-tagline">Estimativa do Argos</span>
+            <h2 class="heading-style-h3">Quanto este imóvel custa até a chave</h2>
+            <p class="text-size-regular text-color-secondary">Pelo valor mínimo, a compra deste ${escapeHtml(p.type.toLowerCase())} em ${escapeHtml(p.city)}/${p.uf} fica em torno de <strong>${money(plan.total)}</strong> com os custos abaixo, ${money(plan.extra)} além do ${p.modality.key === 'venda-direta' ? 'preço' : 'valor mínimo'}. ${plan.commission === 'none' ? 'Na venda direta não há comissão de leiloeiro.' : 'A comissão do leiloeiro, quando o edital prevê, não está somada aqui.'}</p>
+            <p class="text-size-small text-color-muted">Estimativa não é cotação: ITBI, cartório e reservas seguem a <a href="/metodologia/">metodologia do Argos</a> e devem ser confirmados na prefeitura, no cartório e nas condições oficiais da venda.</p>
+          </div>
+          <div class="card imovel_cost">
+            <table class="imovel_cost-table">
+              <caption class="text-size-small text-color-muted">Conta inicial, antes de qualquer ajuste</caption>
+              <tbody>${plan.rows.map(row => `<tr><th scope="row">${escapeHtml(row.label)}</th><td>${money(row.value)}</td></tr>`).join('')}</tbody>
+              <tfoot><tr><th scope="row">Total estimado até a chave</th><td>${money(plan.total)}</td></tr></tfoot>
+            </table>
+            ${appButton('Ajustar lance, reforma e comissão no Argos', ' is-secondary')}
+          </div>
+        </div>`, 'secondary') : '';
+
+  const guides = propertyGuides(p);
+  const similar = similarProperties(p, ctx.byCity.get(p.citySlug) || []);
+  const guidance = section('guia', `
+        <div class="section_header max-width-small">
+          <h2 class="heading-style-h3">O que conferir antes de uma proposta</h2>
+          <p class="text-size-regular text-color-secondary">Pontos deste imóvel, a partir do que a Caixa publica, com o guia que explica cada um.</p>
+        </div>
+        <ul class="imovel_guides">${guides.map(g => `<li class="card"><h3 class="heading-style-h4">${escapeHtml(g.title)}</h3><p class="text-size-regular text-color-secondary">${escapeHtml(g.text)}</p><a class="text-size-regular text-weight-semibold" href="${g.path}">${escapeHtml(g.link)}</a></li>`).join('')}</ul>
+        ${similar.length ? `<h2 class="heading-style-h4 imoveis_list-title">Outros imóveis da Caixa em ${escapeHtml(p.city)}/${p.uf}</h2>
+        <ol class="imoveis_list">${similar.map(propertyCard).join('\n')}</ol>` : ''}`, plan ? 'primary' : 'secondary');
+
   const analysis = section('analise', `
         <div class="section_header max-width-small">
           <span class="text-style-tagline">Análise completa no Argos</span>
           <h2 class="heading-style-h3">O que você vê deste imóvel no Argos</h2>
-          <p class="text-size-regular text-color-secondary">A página acima resume os dados publicados. Na plataforma, o mesmo imóvel ganha a conta da compra e o passo a passo até a chave, sem pagar assinatura.</p>
+          <p class="text-size-regular text-color-secondary">A página acima resume os dados publicados e a conta inicial. Na plataforma, você ajusta essa conta ao seu caso e segue o passo a passo até a chave, sem pagar assinatura.</p>
         </div>
         <ul class="imovel_benefits">
-          <li class="card"><h3 class="heading-style-h4">Quanto você paga até a chave</h3><p class="text-size-regular text-color-secondary">O valor do imóvel somado a ITBI, registro em cartório, comissão quando houver, desocupação e reforma, em reais.</p></li>
+          <li class="card"><h3 class="heading-style-h4">A sua conta até a chave</h3><p class="text-size-regular text-color-secondary">Mude o lance, a reforma e a desocupação, some a comissão que o edital prevê e veja até onde o lance cabe no seu orçamento.</p></li>
           <li class="card"><h3 class="heading-style-h4">Preço de imóveis parecidos</h3><p class="text-size-regular text-color-secondary">A comparação com anúncios de imóveis semelhantes na região, com o nível de confiança da estimativa.</p></li>
           <li class="card"><h3 class="heading-style-h4">Documentos do imóvel</h3><p class="text-size-regular text-color-secondary">Edital e matrícula reunidos na página do imóvel, quando a Caixa publica os arquivos.</p></li>
           <li class="card"><h3 class="heading-style-h4">O que fazer agora</h3><p class="text-size-regular text-color-secondary">Um roteiro com as etapas da compra para você marcar o que já fez e salvar o imóvel.</p></li>
@@ -477,7 +623,7 @@ function renderProperty(p, ctx) {
           ${appButton('Ver análise completa no Argos', ' is-large')}
           <a class="button is-text" href="/contato/" data-evento-clique="click_assistance">Prefiro falar com a equipe</a>
         </div>
-        <p class="text-size-small text-color-muted imoveis_more">Veja outros <a href="${BASE_PATH}${p.citySlug}/">imóveis da Caixa em ${escapeHtml(p.city)}/${p.uf}</a> ou entenda as <a href="/como-funciona/#modalidades">diferenças entre leilão, licitação aberta e venda direta</a>.</p>`, 'secondary');
+        <p class="text-size-small text-color-muted imoveis_more">Veja outros <a href="${BASE_PATH}${p.citySlug}/">imóveis da Caixa em ${escapeHtml(p.city)}/${p.uf}</a> ou entenda as <a href="/como-funciona/#modalidades">diferenças entre leilão, licitação aberta e venda direta</a>.</p>`, plan ? 'secondary' : 'primary');
 
   // Chamadas que não bloqueiam a leitura: barra fixa no celular e cartão
   // lateral no computador (lp/imoveis.js), nunca uma janela sobre o conteúdo.
@@ -535,7 +681,7 @@ function renderProperty(p, ctx) {
     title,
     description,
     canonical: url,
-    body: body + analysis + nudges,
+    body: body + costs + guidance + analysis + nudges,
     extraScript: '<script src="/lp/imoveis.js" defer></script>\n',
     schema: { '@context': 'https://schema.org', '@graph': [listing] },
     ogImage: p.photoUrl,
@@ -543,7 +689,7 @@ function renderProperty(p, ctx) {
   });
 }
 
-function renderList({ heading, intro, basePath, items, page, pages, crumbs, robots, ctx, extra = '' }) {
+function renderList({ heading, intro, basePath, items, page, pages, crumbs, robots, ctx, extra = '', after = '' }) {
   const canonicalPath = page === 1 ? basePath : `${basePath}pagina/${page}/`;
   const url = `${SITE_URL}${canonicalPath}`;
   const slice = items.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
@@ -558,7 +704,7 @@ function renderList({ heading, intro, basePath, items, page, pages, crumbs, robo
         ${extra}
         <ol class="imoveis_list">${slice.map(propertyCard).join('\n')}</ol>
         ${pagination(basePath, page, pages)}
-        ${sourceNote(ctx.updatedLabel)}`);
+        ${sourceNote(ctx.updatedLabel)}`) + after;
   const schema = {
     '@context': 'https://schema.org',
     '@graph': [{
@@ -606,9 +752,62 @@ function cityPages(cityItems, ctx) {
   const sorted = [...cityItems].sort(sortProperties);
   const out = [];
   for (let page = 1; page <= pages; page++) {
-    out.push({ ...renderList({ heading: `Imóveis da Caixa em ${first.city}/${first.uf}`, intro, basePath, items: sorted, page, pages, crumbs, robots, ctx, extra: page === 1 ? extra : '' }), indexable });
+    out.push({ ...renderList({ heading: `Imóveis da Caixa em ${first.city}/${first.uf}`, intro, basePath, items: sorted, page, pages, crumbs, robots, ctx, extra: page === 1 ? extra : '', after: page === 1 ? cityGuide(cityItems, ctx) : '' }), indexable });
   }
   return out;
+}
+
+// Texto da cidade: números do catálogo, custos da compra na cidade e guias.
+function cityGuide(cityItems, ctx) {
+  const first = cityItems[0];
+  const where = `${first.city}/${first.uf}`;
+  const prices = cityItems.map(p => p.price).filter(Boolean);
+  const middle = median(prices);
+  const types = [...countBy(cityItems, p => p.type).entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'pt-BR'))
+    .map(([type, count]) => `${type} (${count.toLocaleString('pt-BR')})`).join(', ');
+  const vacant = cityItems.filter(p => p.occupancy === 'vacant').length;
+  const fgts = cityItems.filter(p => p.acceptsFgts === true).length;
+  const financing = cityItems.filter(p => p.acceptsFinancing === true).length;
+  const discounts = cityItems.map(discountOf).filter(d => d !== null && d > 0);
+  const stock = [
+    `Na consulta de ${escapeHtml(ctx.updatedLabel)}, a Caixa tinha ${plural(cityItems.length, 'imóvel', 'imóveis')} à venda em ${escapeHtml(where)}. Por tipo: ${escapeHtml(types)}.`,
+    middle ? `O valor mínimo do meio da lista (mediana) é ${money(middle)}${discounts.length ? `, e a maior diferença para a avaliação chega a ${Math.max(...discounts)}%` : ''}.` : '',
+    `Segundo a Caixa, ${plural(vacant, 'está desocupado', 'estão desocupados')}, ${plural(fgts, 'aceita', 'aceitam')} FGTS e ${plural(financing, 'aceita', 'aceitam')} financiamento.`,
+  ].filter(Boolean).join(' ');
+
+  const itbiRate = cityItems.map(p => p.itbiRate).find(Boolean);
+  const itbiEstimated = cityItems.find(p => p.itbiRate)?.itbiEstimated !== false;
+  const registration = registrationRateOf(first.uf);
+  const costParts = [];
+  if (itbiRate) {
+    costParts.push(itbiEstimated
+      ? `Para o ITBI em ${escapeHtml(first.city)}, o Argos usa uma estimativa inicial de ${percent(itbiRate)}; a alíquota e a base de cálculo devem ser confirmadas na prefeitura.`
+      : `O ITBI em ${escapeHtml(first.city)} é de ${percent(itbiRate)}, alíquota publicada pela prefeitura e revisada pelo Argos.`);
+  }
+  costParts.push(`O registro em cartório ${inState(first.uf)} é estimado em ${percent(registration)} do valor.`);
+  if (middle) {
+    const taxes = Math.round(middle * (itbiRate || 0)) + Math.round(middle * registration);
+    costParts.push(`No valor mínimo do meio da lista (${money(middle)}), ${itbiRate ? 'ITBI e registro somam' : 'o registro soma'} cerca de ${money(taxes)}, pagos por quem compra além do valor do imóvel.`);
+  }
+
+  const cityGuideLink = CITY_GUIDES[first.citySlug];
+  const links = [
+    cityGuideLink || { path: '/blog/itbi-imovel-de-leilao/', label: 'ITBI de imóvel de leilão' },
+    { path: '/blog/leilao-de-imoveis-da-caixa-como-funciona/', label: 'Leilão de imóveis da Caixa: como funciona' },
+    { path: '/blog/fgts-em-leilao-da-caixa/', label: 'Como usar o FGTS em imóvel da Caixa' },
+    { path: '/blog/como-financiar-imovel-de-leilao/', label: 'Como financiar um imóvel de leilão' },
+    { path: '/blog/imovel-de-leilao-ocupado-desocupacao/', label: 'Imóvel ocupado: como funciona a desocupação' },
+    { path: '/blog/quanto-custa-comprar-imovel-em-leilao/', label: 'Quanto custa comprar um imóvel em leilão' },
+  ];
+  return section('cidade', `
+        <div class="max-width-small">
+          <h2 class="heading-style-h3">Comprar imóvel da Caixa em ${escapeHtml(where)}</h2>
+          <p class="text-size-regular text-color-secondary">${stock}</p>
+          <h3 class="heading-style-h4">Custos da compra na cidade</h3>
+          <p class="text-size-regular text-color-secondary">${costParts.join(' ')} Os critérios estão na <a href="/metodologia/">metodologia do Argos</a>.</p>
+          <h3 class="heading-style-h4">Guias para decidir</h3>
+          <ul class="imoveis_guide-links">${links.map(l => `<li><a href="${l.path}">${escapeHtml(l.label)}</a></li>`).join('')}</ul>
+        </div>`, 'secondary');
 }
 
 // Ordem estável e útil: maior desconto primeiro, depois menor preço e id.
@@ -732,6 +931,7 @@ function renderCatalog(properties, { now = new Date() } = {}) {
     now,
     updatedLabel: brDate(now.toISOString()),
     titles: buildTitles(properties),
+    byCity: new Map(),
   };
   const files = new Map();
   const sitemap = [];
@@ -744,7 +944,7 @@ function renderCatalog(properties, { now = new Date() } = {}) {
   };
 
   const byState = new Map();
-  const byCity = new Map();
+  const byCity = ctx.byCity;
   for (const p of properties) {
     if (!byState.has(p.uf)) byState.set(p.uf, []);
     byState.get(p.uf).push(p);

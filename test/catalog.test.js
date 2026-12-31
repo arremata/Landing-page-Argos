@@ -44,9 +44,8 @@ test('HTML inicial do imóvel traz título, local, tipo, preço, modalidade, fot
   assert.match(html, /A Caixa informa que o imóvel está ocupado\./);
   // Toda ação leva à análise do imóvel no Argos; nenhum link sai para a Caixa.
   assert.doesNotMatch(html, /href="https:\/\/venda-imoveis\.caixa\.gov\.br/);
-  assert.doesNotMatch(html, /Custos além do valor do imóvel|ITBI estimado/);
   const appLinks = html.match(/href="https:\/\/app\.argosleiloes\.com\.br\/imovel\/101" data-evento-clique="click_argos_app"/g) || [];
-  assert.equal(appLinks.length, 4, 'quadro de valores, bloco da análise, barra do celular e cartão lateral');
+  assert.equal(appLinks.length, 5, 'quadro de valores, conta até a chave, bloco da análise, barra do celular e cartão lateral');
   assert.match(html, /<h2[^>]*>O que você vê deste imóvel no Argos<\/h2>/);
   assert.match(html, /<div class="imovel_bar"/);
   assert.match(html, /<aside class="card imovel_popup" id="imovelPopup"[^>]* hidden>/);
@@ -59,6 +58,75 @@ test('HTML inicial do imóvel traz título, local, tipo, preço, modalidade, fot
   assert.match(html, /data-evento="view_property"/);
   // Rua e número não são publicados: o anúncio oficial tem o endereço completo.
   assert.doesNotMatch(html, /RUA EXEMPLO/i);
+});
+
+const rowsOf = html => [...html.matchAll(/<tr><th scope="row">(.*?)<\/th><td>(.*?)<\/td><\/tr>/g)].map(m => [m[1], m[2]]);
+
+test('conta até a chave usa os mesmos padrões do app e não inventa comissão', () => {
+  // Apartamento ocupado de 52 m² em Curitiba, leilão: ITBI revisado de 2,7%,
+  // cartório do PR 0,8%, reserva de desocupação e reforma leve pela área.
+  const html = page('/imoveis/caixa/curitiba-pr/apartamento-101/');
+  assert.match(html, /<h2[^>]*>Quanto este imóvel custa até a chave<\/h2>/);
+  assert.deepEqual(rowsOf(html), [
+    ['Valor mínimo', 'R$ 180.000'],
+    ['ITBI em Curitiba (2,7%)', 'R$ 4.860'],
+    ['Registro em cartório (0,8%)', 'R$ 1.440'],
+    ['Reserva para desocupação', 'R$ 5.000'],
+    ['Reforma leve (pintura e ajustes)', 'R$ 8.114'],
+    ['Total estimado até a chave', 'R$ 199.414'],
+  ]);
+  assert.match(html, /R\$ 19\.414 além do valor mínimo/);
+  assert.match(html, /comissão do leiloeiro, quando o edital prevê, não está somada/);
+  assert.match(html, /href="\/metodologia\/"/);
+
+  // Venda direta desocupada: sem comissão e sem reserva de desocupação.
+  const direta = page('/imoveis/caixa/curitiba-pr/casa-102/');
+  assert.deepEqual(rowsOf(direta), [
+    ['Preço de venda', 'R$ 210.000'],
+    ['ITBI em Curitiba (2,7%)', 'R$ 5.670'],
+    ['Registro em cartório (0,8%)', 'R$ 1.680'],
+    ['Desocupação (a Caixa informa que está desocupado)', 'R$ 0'],
+    ['Reforma leve (pintura e ajustes)', 'R$ 9.143'],
+    ['Total estimado até a chave', 'R$ 226.493'],
+  ]);
+  assert.match(direta, /Na venda direta não há comissão de leiloeiro/);
+
+  // Terreno: ITBI marcado como estimado e sem reforma.
+  const terreno = page('/imoveis/caixa/sao-jose-dos-campos-sp/terreno-301/');
+  assert.deepEqual(rowsOf(terreno).map(r => r[0]), ['Valor mínimo', 'ITBI estimado em Sao Jose dos Campos (3%)', 'Registro em cartório (0,9%)', 'Reserva para desocupação', 'Total estimado até a chave']);
+
+  // Sem valor mínimo não há conta.
+  assert.doesNotMatch(page('/imoveis/caixa/curitiba-pr/loja-404/'), /<h2[^>]*>Quanto este imóvel custa até a chave/);
+});
+
+test('imóvel ganha guias ligados à sua situação e links para imóveis da mesma cidade', () => {
+  const html = page('/imoveis/caixa/curitiba-pr/apartamento-101/');
+  assert.match(html, /<h2[^>]*>O que conferir antes de uma proposta<\/h2>/);
+  for (const guide of ['/blog/imovel-de-leilao-ocupado-desocupacao/', '/blog/fgts-em-leilao-da-caixa/', '/blog/como-financiar-imovel-de-leilao/', '/blog/leilao-de-imoveis-da-caixa-como-funciona/', '/blog/itbi-em-curitiba/', '/blog/como-ler-edital-de-leilao-e-matricula/']) {
+    assert.ok(html.includes(`href="${guide}"`), guide);
+    assert.ok(fs.existsSync(path.join(__dirname, '..', 'blog', 'posts', `${guide.split('/')[2]}.md`)), `guia ${guide} existe`);
+  }
+  assert.match(html, /<h2[^>]*>Outros imóveis da Caixa em Curitiba\/PR<\/h2>/);
+  assert.match(html, /href="\/imoveis\/caixa\/curitiba-pr\/apartamento-103\/"/);
+  assert.doesNotMatch(html.split('Outros imóveis da Caixa')[1], /href="\/imoveis\/caixa\/curitiba-pr\/apartamento-101\/"/);
+  // Desocupado não recebe o guia de desocupação; o que a Caixa nega também vira orientação.
+  const direta = page('/imoveis/caixa/curitiba-pr/casa-102/');
+  assert.doesNotMatch(direta, /href="\/blog\/imovel-de-leilao-ocupado-desocupacao\/"/);
+  assert.match(direta, /<h3[^>]*>Não aceita FGTS<\/h3>/);
+  assert.match(page('/imoveis/caixa/londrina-pr/casa-201/'), /<h3[^>]*>Não aceita financiamento<\/h3>/);
+});
+
+test('página da cidade explica o estoque, os custos na cidade e liga os guias', () => {
+  const html = page('/imoveis/caixa/curitiba-pr/');
+  assert.match(html, /<h2[^>]*>Comprar imóvel da Caixa em Curitiba\/PR<\/h2>/);
+  assert.match(html, /a Caixa tinha 5 imóveis à venda em Curitiba\/PR\. Por tipo: Apartamento \(3\), Casa \(1\), Loja \(1\)\./);
+  assert.match(html, /mediana\) é R\$ 165\.000, e a maior diferença para a avaliação chega a 38%/);
+  assert.match(html, /1 está desocupado, 1 aceita FGTS e 2 aceitam financiamento/);
+  assert.match(html, /O ITBI em Curitiba é de 2,7%, alíquota publicada pela prefeitura/);
+  assert.match(html, /registro em cartório no Paraná é estimado em 0,8%/);
+  assert.match(html, /No valor mínimo do meio da lista \(R\$ 165\.000\), ITBI e registro somam cerca de R\$ 5\.775/);
+  assert.match(html, /href="\/blog\/itbi-em-curitiba\/"/);
+  assert.match(page('/imoveis/caixa/sao-jose-dos-campos-sp/'), /o Argos usa uma estimativa inicial de 3%/);
 });
 
 test('dados estruturados são fiéis: listing, oferta da Caixa e breadcrumb, sem nota nem disponibilidade inventadas', () => {
