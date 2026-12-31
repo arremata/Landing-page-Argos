@@ -4,10 +4,10 @@ slug: "minha-casa-minha-vida-solteiro"
 description: "Minha Casa Minha Vida para solteiro: dá para financiar sozinho, mas sem dependentes o subsídio tem corte de 70%. Veja a faixa, a conta e o próximo passo."
 keywordPrincipal: "minha casa minha vida para solteiro"
 publishedAt: "2026-11-17"
-updatedAt: "2026-11-18"
+updatedAt: "2026-12-31"
 author: "Equipe Argos"
 reviewedBy: "Equipe editorial Argos"
-reviewedAt: "2026-11-18"
+reviewedAt: "2026-12-31"
 reviewType: "Revisão editorial e checagem de fontes"
 sources:
   - title: "Ministério das Cidades: Minha Casa, Minha Vida, linha financiada"
@@ -16,6 +16,8 @@ sources:
     url: "https://www.in.gov.br/web/dou/-/instrucao-normativa-n-48-de-19-de-dezembro-de-2022-*-452407196"
   - title: "Diário Oficial da União: Instrução Normativa 27/2023 (desconto da família de uma pessoa)"
     url: "https://www.in.gov.br/web/dou/-/instrucao-normativa-n.-27-de-29-de-junho-de-2023-493125395"
+  - title: "Diário Oficial da União: Resolução CCFGTS 1.171/2026 (tetos e juros do Minha Casa, Minha Vida)"
+    url: "https://www.in.gov.br/web/dou/-/resolucao-ccfgts-n-1.171-de-17-de-dezembro-de-2026-752649448"
 cluster: "primeiro imóvel"
 modalidade: extrajudicial
 relacionados:
@@ -51,7 +53,7 @@ A regra não lista quem conta como dependente, então essa parte o banco confere
 
 **Resposta direta.** Quem mora sozinho e não tem dependentes fica na faixa da própria renda bruta mensal, antes dos descontos do salário: a renda da família, nesse caso, é só a sua.
 
-A tabela do Ministério das Cidades é a mesma para quem compra sozinho ou em família: até R$ 3.200 é Faixa 1, até R$ 5.000 é Faixa 2, até R$ 9.600 é Faixa 3 e até R$ 13.000 é a Classe Média. O teto do imóvel segue a mesma tabela: de R$ 210 mil a R$ 275 mil nas Faixas 1 e 2, conforme a cidade, R$ 400 mil na Faixa 3 e R$ 600 mil na Classe Média. A tabela completa, com os juros de cada faixa e as rendas que ficam fora da soma, está no guia das [faixas do Minha Casa Minha Vida](/blog/faixas-do-minha-casa-minha-vida/).
+A tabela do Ministério das Cidades é a mesma para quem compra sozinho ou em família: até R$ 3.200 é Faixa 1, até R$ 5.000 é Faixa 2, até R$ 9.600 é Faixa 3 e até R$ 13.000 é a Classe Média. O teto do imóvel também é o mesmo nos dois casos: de R$ 225 mil a R$ 290 mil nas Faixas 1 e 2, conforme a cidade, R$ 400 mil na Faixa 3 e R$ 600 mil na Classe Média. A tabela completa, com os juros de cada faixa e as rendas que ficam fora da soma, está no guia das [faixas do Minha Casa Minha Vida](/blog/faixas-do-minha-casa-minha-vida/).
 
 Os juros mudam com a renda, a região e o fato de você ser cotista do [FGTS](/dicionario/fgts) ou não. A tabela do Ministério das Cidades não traz taxa diferente para quem compra sozinho, e o prazo vai até 35 anos.
 

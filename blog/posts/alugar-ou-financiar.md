@@ -4,10 +4,10 @@ slug: "alugar-ou-financiar"
 description: "Alugar ou financiar: por que comparar parcela com aluguel engana e como fazer a conta do custo de morar, com juros oficiais de setembro de 2026."
 keywordPrincipal: "alugar ou financiar"
 publishedAt: "2026-10-27"
-updatedAt: "2026-10-27"
+updatedAt: "2026-12-31"
 author: "Equipe Argos"
 reviewedBy: "Equipe editorial Argos"
-reviewedAt: "2026-10-27"
+reviewedAt: "2026-12-31"
 reviewType: "Revisão editorial e checagem de fontes"
 sources:
   - title: "Banco Central: taxas de juros de operações de crédito por instituição"
@@ -16,6 +16,12 @@ sources:
     url: "https://www.gov.br/cidades/pt-br/acesso-a-informacao/acoes-e-programas/habitacao/programa-minha-casa-minha-vida/mcmv-fgts"
   - title: "Banco Central: série histórica do CDI (SGS 4389)"
     url: "https://api.bcb.gov.br/dados/serie/bcdata.sgs.4389/dados/ultimos/1?formato=json"
+  - title: "Diário Oficial da União: Resolução CCFGTS 1.171/2026 (tetos e juros do Minha Casa, Minha Vida)"
+    url: "https://www.in.gov.br/web/dou/-/resolucao-ccfgts-n-1.171-de-17-de-dezembro-de-2026-752649448"
+  - title: "Ministério das Cidades: novos juros das Faixas 3 e 4 a partir de 2027"
+    url: "https://www.gov.br/cidades/pt-br/assuntos/noticias-1/noticia-mcid-n-2469"
+  - title: "Ministério do Trabalho e Emprego: Conselho Curador do FGTS reduz juros do Minha Casa, Minha Vida"
+    url: "https://www.gov.br/trabalho-e-emprego/pt-br/noticias-e-conteudo/2026/dezembro/conselho-curador-do-fgts-aprova-reducao-de-juros-e-ampliacao-dos-limites-de-financiamento-do-minha-casa-minha-vida"
 cluster: "primeiro imóvel"
 modalidade: extrajudicial
 relacionados:
@@ -80,7 +86,7 @@ No exemplo, os juros saem de R$ 1.905 na primeira parcela e chegam a R$ 1.270 no
 
 **Resposta direta.** Os juros mexem muito no custo de morar no próprio: com a taxa do Minha Casa Minha Vida, o custo do primeiro mês do mesmo exemplo cai de R$ 2.365 para R$ 1.819.
 
-No Minha Casa Minha Vida, a linha financiada atende famílias com renda de até R$ 13.000 por mês, com juros de 4% a 10% ao ano conforme a renda, a região e se a família é cotista do FGTS, e prazo de até 35 anos. Uma família na Faixa 3, com renda de R$ 5.000,01 a R$ 9.600, pode financiar um imóvel do valor do exemplo, com juros de 7,66% a 8,16% ao ano. O exemplo usa a taxa mais alta, 8,16%.
+No Minha Casa Minha Vida, a linha financiada atende famílias com renda de até R$ 13.000 por mês, com juros de 4% a 10% ao ano conforme a renda, a região e se a família é cotista do FGTS, e prazo de até 35 anos. Uma família na Faixa 3 pode financiar um imóvel do valor do exemplo, com juros de 7% a 7,5% ao ano se a renda for de R$ 5.000,01 a R$ 7.600, e de 7,66% a 8,16% se for de R$ 7.600,01 a R$ 9.600. O exemplo usa a taxa mais alta da Faixa 3, 8,16%. Com 7,5%, os juros do primeiro mês cairiam de R$ 1.360 para R$ 1.250, e o custo de morar, de R$ 1.819 para R$ 1.709.
 
 | Mesmo exemplo, primeiro mês | Juros de 12,05% ao ano | Juros de 8,16% ao ano |
 | --- | --- | --- |
