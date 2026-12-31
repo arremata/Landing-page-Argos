@@ -4,10 +4,10 @@ slug: "juros-do-financiamento-imobiliario"
 description: "Juros do financiamento imobiliário com a Selic parada em 13,75%: quanto cada ponto muda a parcela e as médias oficiais dos bancos em outubro."
 keywordPrincipal: "juros do financiamento imobiliário"
 publishedAt: "2026-10-31"
-updatedAt: "2026-12-10"
+updatedAt: "2027-01-04"
 author: "Equipe Argos"
 reviewedBy: "Equipe editorial Argos"
-reviewedAt: "2026-12-10"
+reviewedAt: "2026-12-31"
 reviewType: "Revisão editorial e checagem de fontes"
 sources:
   - title: "Banco Central: taxas de juros de operações de crédito por instituição"
@@ -16,6 +16,12 @@ sources:
     url: "https://www.bcb.gov.br/controleinflacao/historicotaxasjuros"
   - title: "Ministério das Cidades: Minha Casa, Minha Vida, linha financiada"
     url: "https://www.gov.br/cidades/pt-br/acesso-a-informacao/acoes-e-programas/habitacao/programa-minha-casa-minha-vida/mcmv-fgts"
+  - title: "Diário Oficial da União: Resolução CCFGTS 1.171/2026 (tetos e juros do Minha Casa, Minha Vida)"
+    url: "https://www.in.gov.br/web/dou/-/resolucao-ccfgts-n-1.171-de-17-de-dezembro-de-2026-752649448"
+  - title: "Ministério das Cidades: novos juros das Faixas 3 e 4 a partir de 2027"
+    url: "https://www.gov.br/cidades/pt-br/assuntos/noticias-1/noticia-mcid-n-2469"
+  - title: "Ministério do Trabalho e Emprego: Conselho Curador do FGTS reduz juros do Minha Casa, Minha Vida"
+    url: "https://www.gov.br/trabalho-e-emprego/pt-br/noticias-e-conteudo/2026/dezembro/conselho-curador-do-fgts-aprova-reducao-de-juros-e-ampliacao-dos-limites-de-financiamento-do-minha-casa-minha-vida"
 cluster: "primeiro imóvel"
 modalidade: extrajudicial
 relacionados:
@@ -34,7 +40,7 @@ faq:
   - q: "A Caixa tem os juros mais baixos?"
     a: "Em outubro de 2026, no financiamento com taxas de mercado corrigido pela TR, a média da Caixa foi de 11,97% ao ano, um pouco abaixo de Itaú, Bradesco e Santander, e a menor média da lista foi de 10% ao ano. A taxa do seu caso sai na simulação."
   - q: "Os juros do Minha Casa Minha Vida também sobem?"
-    a: "No Minha Casa Minha Vida, a taxa é a da tabela do programa, que vai de 4% a 10% ao ano conforme a renda, a região e se você é cotista do FGTS. A página do Ministério das Cidades com a tabela foi atualizada em 28 de outubro de 2026."
+    a: "No Minha Casa Minha Vida, a taxa é a da tabela do programa, que vai de 4% a 10% ao ano conforme a renda, a região e se você é cotista do FGTS. Em 4 de janeiro de 2027, os juros caíram para parte da Faixa 3 e da Classe Média."
 ---
 
 A Selic ficou parada em 13,75%, e é normal se perguntar se isso muda o seu financiamento. Os juros dele são outra taxa, que sai na proposta de cada banco. Em R$ 200 mil financiados em 30 anos, cada ponto a mais pesa uns R$ 150 na primeira parcela, e as médias dos bancos em outubro foram de 10% a 14,42% ao ano.
@@ -90,7 +96,7 @@ A conta usa só a taxa média publicada. Ficam de fora a correção pela TR, os 
 
 **Resposta direta.** No Minha Casa Minha Vida, os juros são os da tabela do programa, de 4% a 10% ao ano conforme a renda, a região e se a família é cotista do FGTS, para famílias com renda de até R$ 13.000 por mês.
 
-A tabela é do Ministério das Cidades, que descreve a linha financiada do programa como de juros mais baixos do que os do mercado. A página com ela foi atualizada em 28 de outubro de 2026. Na Faixa 3, para renda de R$ 5.000,01 a R$ 9.600, os juros vão de 7,66% a 8,16% ao ano. No mesmo exemplo de R$ 200 mil em 30 anos, com 8,16%, a primeira parcela seria de R$ 1.916. O prazo no programa pode chegar a 35 anos.
+O Ministério das Cidades descreve a linha financiada do programa como de juros mais baixos do que os do mercado. Desde 4 de janeiro de 2027, a Faixa 3 tem dois patamares de juros: para renda de R$ 5.000,01 a R$ 7.600, de 7% a 7,5% ao ano, e para renda de R$ 7.600,01 a R$ 9.600, de 7,66% a 8,16%. No mesmo exemplo de R$ 200 mil em 30 anos, a primeira parcela seria de R$ 1.806 com 7,5% e de R$ 1.916 com 8,16%. O prazo no programa pode chegar a 35 anos.
 
 Para saber em qual faixa a sua família entra e qual é o teto do imóvel em cada uma, veja as [faixas do Minha Casa Minha Vida](/blog/faixas-do-minha-casa-minha-vida/).
 

@@ -4,10 +4,10 @@ slug: "financiamento-pro-cotista"
 description: "Financiamento Pró-Cotista: a linha com dinheiro do FGTS para quem tem conta no fundo, sem limite de renda. Quem pode usar, o teto e a conta dos juros."
 keywordPrincipal: "financiamento Pró-Cotista"
 publishedAt: "2026-11-18"
-updatedAt: "2026-11-19"
+updatedAt: "2027-01-04"
 author: "Equipe Argos"
 reviewedBy: "Equipe editorial Argos"
-reviewedAt: "2026-11-19"
+reviewedAt: "2026-12-31"
 reviewType: "Revisão editorial e checagem de fontes"
 sources:
   - title: "Portal do FGTS: Habitação (programas financiados com recursos do FGTS)"
@@ -18,6 +18,8 @@ sources:
     url: "https://www.gov.br/cidades/pt-br/acesso-a-informacao/acoes-e-programas/habitacao/programa-minha-casa-minha-vida/mcmv-fgts"
   - title: "Banco Central: taxas de juros por instituição financeira"
     url: "https://www.bcb.gov.br/estatisticas/txjuros"
+  - title: "Diário Oficial da União: Resolução CCFGTS 1.171/2026 (tetos e juros do Minha Casa, Minha Vida)"
+    url: "https://www.in.gov.br/web/dou/-/resolucao-ccfgts-n-1.171-de-17-de-dezembro-de-2026-752649448"
 cluster: "primeiro imóvel"
 modalidade: extrajudicial
 relacionados:
@@ -74,7 +76,8 @@ Para ter uma régua, o Banco Central publica a taxa média que cada banco cobrou
 | Linha | Juros ao ano | Juros ao mês |
 | --- | --- | --- |
 | Pró-Cotista (tabela do Ministério das Cidades) | 8,66% | cerca de 0,72% |
-| Classe Média do Minha Casa Minha Vida (tabela do Ministério das Cidades) | 10% | cerca de 0,83% |
+| Classe Média do Minha Casa Minha Vida, renda de até R$ 11.600 | até 9% | até 0,75% |
+| Classe Média do Minha Casa Minha Vida, renda de R$ 11.600,01 a R$ 13.000 | até 10% | até cerca de 0,83% |
 | Taxas de mercado com TR, média por banco em outubro de 2026 (Banco Central) | - | 0,80% a 1,13% |
 
 **Exemplo ilustrativo.** Com R$ 300.000 financiados, os juros do primeiro mês ficam em R$ 2.165 no Pró-Cotista. Na média da Caixa com taxa de mercado (0,95% ao mês), seriam R$ 2.850: R$ 685 a mais só no primeiro mês. Contra a menor média do Banco Central, a diferença é de R$ 235; contra a maior, de R$ 1.225. A conta olha só os juros do primeiro mês, sem amortização, seguros e outros encargos, e a diferença muda ao longo do contrato.
@@ -85,7 +88,7 @@ Para entender por que cada ponto de juros pesa tanto, [veja a conta de quanto pe
 
 **Resposta direta.** O Minha Casa Minha Vida financiado vai até R$ 13.000 de renda por mês, e o Ministério das Cidades aponta o Pró-Cotista para quem é cotista do FGTS e ganha acima disso. Como o Pró-Cotista não tem limite de renda, quem ganha menos também pode perguntar por ele na simulação.
 
-No Minha Casa Minha Vida, ter saldo no FGTS não é obrigatório, e o programa tem regras próprias de faixa, teto e juros. No Pró-Cotista, o saldo é exigido e a renda não tem limite. Na tabela do Ministério das Cidades, a Classe Média, para renda de até R$ 13.000, tem juros de 10% ao ano, e o Pró-Cotista, 8,66%. Em qual linha você entra, o banco mostra na simulação. Se a sua renda está dentro do programa, [veja como o FGTS entra no Minha Casa Minha Vida](/blog/fgts-minha-casa-minha-vida/).
+No Minha Casa Minha Vida, ter saldo no FGTS não é obrigatório, e o programa tem regras próprias de faixa, teto e juros. No Pró-Cotista, o saldo é exigido e a renda não tem limite. Na Classe Média do programa, os juros são de até 9% ao ano para renda de até R$ 11.600 e de até 10% para renda de R$ 11.600,01 a R$ 13.000, e no Pró-Cotista são de 8,66%. Em qual linha você entra, o banco mostra na simulação. Se a sua renda está dentro do programa, [veja como o FGTS entra no Minha Casa Minha Vida](/blog/fgts-minha-casa-minha-vida/).
 
 ## Como pedir o financiamento Pró-Cotista?
 
