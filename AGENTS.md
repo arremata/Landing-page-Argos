@@ -62,7 +62,9 @@ npm run build        # o que a Vercel roda: blog + catálogo real (API do app)
 
 Páginas de imóveis: só imóveis ativos da Caixa; URL estável
 `/imoveis/caixa/<cidade-uf>/<tipo>-<id>/`; cidade com menos de 3 imóveis fica
-`noindex` e fora do `sitemap-imoveis.xml`. Em produção, falha na leitura do
+`noindex` e fora do `sitemap-imoveis.xml`. Imóvel cuja última data já passou sai
+das listas e do sitemap e mantém a página com o aviso "Venda encerrada". A data
+da consulta vem de `lastSeenAt` da API; sem ela, a página não mostra data. Em produção, falha na leitura do
 catálogo derruba o build (a Vercel mantém o deploy anterior). A atualização
 diária depende do secret `VERCEL_DEPLOY_HOOK_URL`
 (`.github/workflows/catalogo-diario.yml`). Eventos de medição ficam em

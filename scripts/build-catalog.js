@@ -168,6 +168,7 @@ function normalizeProperty(raw) {
     praca: raw.praca || null,
     rounds,
     endsAt: raw.endsAt || null,
+    lastSeenAt: raw.lastSeenAt || null,
     occupancy,
     acceptsFgts: typeof raw.acceptsFgts === 'boolean' ? raw.acceptsFgts : null,
     acceptsFinancing: typeof raw.acceptsFinancing === 'boolean' ? raw.acceptsFinancing : null,
@@ -187,6 +188,20 @@ function normalizeCatalog(items) {
     properties.push(property);
   }
   return properties;
+}
+
+// Encerrado = a última data conhecida já passou, a mesma regra da lista do app.
+// Sem data, o imóvel continua na lista: não há como afirmar que encerrou.
+function hasEnded(p, now) {
+  const end = p.endsAt ? new Date(p.endsAt).getTime() : NaN;
+  return Number.isFinite(end) && end < now.getTime();
+}
+
+// Data da consulta à Caixa, informada pela API. Nunca a data do build: um
+// deploy novo republica os mesmos dados.
+function latestSeen(properties) {
+  const times = properties.map(p => (p.lastSeenAt ? new Date(p.lastSeenAt).getTime() : NaN)).filter(Number.isFinite);
+  return times.length ? new Date(Math.max(...times)).toISOString() : null;
 }
 
 // ---------------------------------------------------------------------------
@@ -232,11 +247,11 @@ function descriptionOf(p) {
   return `${p.type}${size ? ` de ${size}` : ''} em ${placeOf(p)}, à venda pela Caixa em ${p.modality.label.toLowerCase()}${price}${appraisal}. Veja ocupação, FGTS, financiamento e custos estimados. Confirme as condições no site da Caixa.`;
 }
 
-function summaryOf(p) {
+function summaryOf(p, ended = false) {
   const sentences = [];
   const size = sizeOf(p);
   sentences.push(`${p.type}${size ? ` com ${size}` : ''}, localizado em ${placeOf(p)}.`);
-  sentences.push(`A Caixa oferece o imóvel na modalidade ${p.modality.label.toLowerCase()}${p.price ? `, com valor mínimo de ${money(p.price)}` : ''}${p.appraisal ? ` e valor de avaliação de ${money(p.appraisal)}` : ''}.`);
+  sentences.push(`A Caixa ${ended ? 'ofereceu' : 'oferece'} o imóvel na modalidade ${p.modality.label.toLowerCase()}${p.price ? `, com valor mínimo de ${money(p.price)}` : ''}${p.appraisal ? ` e valor de avaliação de ${money(p.appraisal)}` : ''}.`);
   const occupancy = { occupied: 'A Caixa informa que o imóvel está ocupado.', vacant: 'A Caixa informa que o imóvel está desocupado.', unknown: 'A Caixa não informou a situação de ocupação.' }[p.occupancy];
   sentences.push(occupancy);
   const payment = [paymentLabel(p.acceptsFinancing, 'aceita financiamento', 'não aceita financiamento'), paymentLabel(p.acceptsFgts, 'aceita FGTS', 'não aceita FGTS')].filter(Boolean);
@@ -327,7 +342,7 @@ function breadcrumbs(items) {
 }
 
 function sourceNote(updatedLabel) {
-  return `<p class="text-size-small text-color-muted imoveis_source">Fonte: dados publicados pela Caixa Econômica Federal, consultados pelo Argos em ${escapeHtml(updatedLabel)}. Preço, disponibilidade e condições podem mudar e devem ser confirmados nas condições oficiais da venda.</p>`;
+  return `<p class="text-size-small text-color-muted imoveis_source">Fonte: dados publicados pela Caixa Econômica Federal${updatedLabel ? `, consultados pelo Argos em ${escapeHtml(updatedLabel)}` : ''}. Preço, disponibilidade e condições podem mudar e devem ser confirmados nas condições oficiais da venda.</p>`;
 }
 
 function propertyCard(p) {
@@ -403,7 +418,10 @@ function renderProperty(p, ctx) {
   const discount = discountOf(p);
   const heading = headingOf(p);
   const title = ctx.titles.get(p.id);
-  const description = descriptionOf(p);
+  const ended = hasEnded(p, ctx.now);
+  const description = ended
+    ? `Venda encerrada: a última data informada pela Caixa para este imóvel em ${placeOf(p)} já passou. Veja a ficha e os imóveis com venda aberta na cidade.`
+    : descriptionOf(p);
 
   const facts = [
     ['Tipo', p.type],
@@ -440,10 +458,12 @@ function renderProperty(p, ctx) {
             ${photo}
             <span class="tag is-brand">${escapeHtml(p.modality.label)} · Imóvel da Caixa</span>
             <h1 class="heading-style-h2 imovel_title">${escapeHtml(heading)}</h1>
-            <p class="text-size-medium text-color-secondary">${escapeHtml(summaryOf(p))}</p>
+            <p class="text-size-medium text-color-secondary">${escapeHtml(summaryOf(p, ended))}</p>
           </div>
           <aside class="card imovel_price" id="imovelPreco" aria-label="Valores">
-            <p class="text-size-small text-color-muted">${p.rounds.length ? 'Valor mínimo da rodada vigente' : 'Valor mínimo de venda'}</p>
+            ${ended ? `<span class="tag is-warning">Venda encerrada</span>
+            <p class="text-size-small text-color-secondary">A última data que a Caixa informou já passou. O imóvel pode ter sido vendido ou voltar em outra data. <a href="${BASE_PATH}${p.citySlug}/">Ver imóveis em ${escapeHtml(p.city)}/${p.uf}</a>.</p>` : ''}
+            <p class="text-size-small text-color-muted">${ended ? 'Último valor mínimo publicado' : p.rounds.length ? 'Valor mínimo da rodada vigente' : 'Valor mínimo de venda'}</p>
             <p class="imovel_price-value heading-style-h3">${p.price ? money(p.price) : 'Não informado'}</p>
             ${p.appraisal ? `<p class="text-size-small text-color-secondary">Valor de avaliação da Caixa: <strong>${money(p.appraisal)}</strong></p>` : ''}
             ${discount !== null ? `<p class="text-size-small text-color-secondary">${discount > 0 ? `${discount}% abaixo do valor de avaliação` : discount < 0 ? `${Math.abs(discount)}% acima do valor de avaliação` : 'Igual ao valor de avaliação'}</p>` : ''}
@@ -481,7 +501,8 @@ function renderProperty(p, ctx) {
 
   // Chamadas que não bloqueiam a leitura: barra fixa no celular e cartão
   // lateral no computador (lp/imoveis.js), nunca uma janela sobre o conteúdo.
-  const nudges = `
+  // Venda encerrada não recebe chamada de preço.
+  const nudges = ended ? '' : `
 <div class="imovel_bar" aria-label="Análise completa">
   <div class="imovel_bar-text"><span class="text-size-small text-color-muted">${p.price ? 'A partir de' : 'Imóvel da Caixa'}</span><strong>${p.price ? money(p.price) : escapeHtml(p.type)}</strong></div>
   ${appButton('Ver análise completa', ' is-small')}
@@ -522,7 +543,7 @@ function renderProperty(p, ctx) {
     breadcrumb: crumbs.schema,
   };
   if (p.photoUrl) listing.image = p.photoUrl;
-  if (p.price) {
+  if (p.price && !ended) {
     listing.offers = {
       '@type': 'Offer',
       price: p.price,
@@ -535,6 +556,7 @@ function renderProperty(p, ctx) {
     title,
     description,
     canonical: url,
+    robots: ended ? 'noindex, follow' : 'index, follow',
     body: body + analysis + nudges,
     extraScript: '<script src="/lp/imoveis.js" defer></script>\n',
     schema: { '@context': 'https://schema.org', '@graph': [listing] },
@@ -584,8 +606,9 @@ function renderList({ heading, intro, basePath, items, page, pages, crumbs, robo
   };
 }
 
-function cityPages(cityItems, ctx) {
-  const first = cityItems[0];
+// `first` identifica a cidade mesmo quando nenhuma venda dela está aberta: a
+// página continua existindo para os links antigos, vazia e fora do índice.
+function cityPages(first, cityItems, ctx) {
   const basePath = `${BASE_PATH}${first.citySlug}/`;
   const pages = Math.max(1, Math.ceil(cityItems.length / PAGE_SIZE));
   const indexable = cityItems.length >= MIN_INDEXABLE_CITY;
@@ -593,7 +616,7 @@ function cityPages(cityItems, ctx) {
   const neighborhoods = [...countBy(cityItems.filter(p => p.neighborhood), p => p.neighborhood).entries()]
     .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'pt-BR')).slice(0, 12);
   const prices = cityItems.map(p => p.price).filter(Boolean).sort((a, b) => a - b);
-  const intro = `${plural(cityItems.length, 'imóvel da Caixa à venda', 'imóveis da Caixa à venda')} em ${escapeHtml(first.city)}/${first.uf}${prices.length ? `, com valores mínimos entre ${money(prices[0])} e ${money(prices[prices.length - 1])}` : ''}. ${escapeHtml(modalitySummary(cityItems))}.`;
+  const intro = !cityItems.length ? emptyIntro(`em ${first.city}/${first.uf}`) : `${plural(cityItems.length, 'imóvel da Caixa à venda', 'imóveis da Caixa à venda')} em ${escapeHtml(first.city)}/${first.uf}${prices.length ? `, com valores mínimos entre ${money(prices[0])} e ${money(prices[prices.length - 1])}` : ''}. ${escapeHtml(modalitySummary(cityItems))}.`;
   const extra = neighborhoods.length > 1
     ? `<p class="text-size-small text-color-secondary imoveis_facets">Bairros com mais imóveis: ${neighborhoods.map(([name, count]) => `${escapeHtml(name)} (${count})`).join(', ')}.</p>`
     : '';
@@ -611,6 +634,10 @@ function cityPages(cityItems, ctx) {
   return out;
 }
 
+function emptyIntro(where) {
+  return `Nenhum imóvel da Caixa com venda aberta ${escapeHtml(where)} na última consulta. Os que tinham data marcada já encerraram.`;
+}
+
 // Ordem estável e útil: maior desconto primeiro, depois menor preço e id.
 function sortProperties(a, b) {
   const da = discountOf(a) ?? -Infinity;
@@ -622,8 +649,7 @@ function cityLinks(cities) {
   return `<ul class="imoveis_places">${cities.map(c => `<li><a href="${BASE_PATH}${c.slug}/">${escapeHtml(c.name)}</a><span class="text-size-small text-color-muted">${plural(c.count, 'imóvel', 'imóveis')}</span></li>`).join('')}</ul>`;
 }
 
-function renderState(stateItems, cities, ctx) {
-  const first = stateItems[0];
+function renderState(first, stateItems, cities, ctx) {
   const basePath = `${BASE_PATH}${first.stateSlug}/`;
   const url = `${SITE_URL}${basePath}`;
   const crumbs = breadcrumbs([
@@ -632,7 +658,7 @@ function renderState(stateItems, cities, ctx) {
     { name: first.state, path: basePath },
   ]);
   const heading = `Imóveis da Caixa ${inState(first.uf)}`;
-  const intro = `${plural(stateItems.length, 'imóvel da Caixa à venda', 'imóveis da Caixa à venda')} em ${plural(cities.length, 'cidade', 'cidades')} do estado. ${escapeHtml(modalitySummary(stateItems))}.`;
+  const intro = !stateItems.length ? emptyIntro(inState(first.uf)) : `${plural(stateItems.length, 'imóvel da Caixa à venda', 'imóveis da Caixa à venda')} em ${plural(cities.length, 'cidade', 'cidades')} do estado. ${escapeHtml(modalitySummary(stateItems))}.`;
   const highlights = [...stateItems].sort(sortProperties).slice(0, 12);
   const body = section('estado', `
         ${crumbs.html}
@@ -640,10 +666,10 @@ function renderState(stateItems, cities, ctx) {
           <h1 class="heading-style-h2">${escapeHtml(heading)}</h1>
           <p class="text-size-medium text-color-secondary">${intro}</p>
         </div>
-        <h2 class="heading-style-h4">Cidades</h2>
+        ${stateItems.length ? `<h2 class="heading-style-h4">Cidades</h2>
         ${cityLinks(cities)}
         <h2 class="heading-style-h4 imoveis_list-title">Maiores diferenças para a avaliação</h2>
-        <ol class="imoveis_list">${highlights.map(propertyCard).join('\n')}</ol>
+        <ol class="imoveis_list">${highlights.map(propertyCard).join('\n')}</ol>` : ''}
         ${sourceNote(ctx.updatedLabel)}`);
   const schema = {
     '@context': 'https://schema.org',
@@ -651,7 +677,7 @@ function renderState(stateItems, cities, ctx) {
   };
   return {
     path: basePath,
-    html: layout({ title: `${heading} | Argos`, description: plainText(intro), canonical: url, body, schema, pageView: 'view_search_results' }),
+    html: layout({ title: `${heading} | Argos`, description: plainText(intro), canonical: url, robots: stateItems.length ? 'index, follow' : 'noindex, follow', body, schema, pageView: 'view_search_results' }),
   };
 }
 
@@ -730,7 +756,7 @@ ${urls.map(u => `  <url>\n    <loc>${escapeHtml(u.loc)}</loc>\n  </url>`).join('
 function renderCatalog(properties, { now = new Date() } = {}) {
   const ctx = {
     now,
-    updatedLabel: brDate(now.toISOString()),
+    updatedLabel: brDate(latestSeen(properties) || ''),
     titles: buildTitles(properties),
   };
   const files = new Map();
@@ -743,29 +769,33 @@ function renderCatalog(properties, { now = new Date() } = {}) {
     if (indexable) sitemap.push({ loc: `${SITE_URL}${page.path}` });
   };
 
-  const byState = new Map();
-  const byCity = new Map();
-  for (const p of properties) {
-    if (!byState.has(p.uf)) byState.set(p.uf, []);
-    byState.get(p.uf).push(p);
-    if (!byCity.has(p.citySlug)) byCity.set(p.citySlug, []);
-    byCity.get(p.citySlug).push(p);
-  }
+  // Toda cidade e todo estado do catálogo têm página, mas listas, contagens e
+  // valores consideram só as vendas abertas.
+  const open = properties.filter(p => !hasEnded(p, now));
+  const group = key => {
+    const groups = new Map();
+    for (const p of properties) if (!groups.has(p[key])) groups.set(p[key], { first: p, items: [] });
+    for (const p of open) groups.get(p[key]).items.push(p);
+    return [...groups.values()];
+  };
+  const byState = group('uf');
+  const byCity = group('citySlug');
+  const withOpen = groups => groups.filter(g => g.items.length).map(g => g.items);
   const cityEntry = items => ({ slug: items[0].citySlug, name: `${items[0].city}/${items[0].uf}`, count: items.length });
   const byCount = (a, b) => b.count - a.count || a.name.localeCompare(b.name, 'pt-BR');
 
-  const states = [...byState.values()].map(items => ({ slug: items[0].stateSlug, name: items[0].state, count: items.length })).sort(byCount);
-  const topCities = [...byCity.values()].map(cityEntry).sort(byCount).slice(0, 24);
-  add(renderRoot(states, topCities, properties.length, ctx), properties.length > 0);
+  const states = withOpen(byState).map(items => ({ slug: items[0].stateSlug, name: items[0].state, count: items.length })).sort(byCount);
+  const topCities = withOpen(byCity).map(cityEntry).sort(byCount).slice(0, 24);
+  add(renderRoot(states, topCities, open.length, ctx), open.length > 0);
 
-  for (const items of byState.values()) {
-    const cities = [...byCity.values()].filter(c => c[0].uf === items[0].uf).map(cityEntry).sort(byCount);
-    add(renderState(items, cities, ctx));
+  for (const { first, items } of byState) {
+    const cities = withOpen(byCity).filter(c => c[0].uf === first.uf).map(cityEntry).sort(byCount);
+    add(renderState(first, items, cities, ctx), items.length > 0);
   }
-  for (const items of byCity.values()) {
-    for (const page of cityPages(items, ctx)) add(page, page.indexable);
+  for (const { first, items } of byCity) {
+    for (const page of cityPages(first, items, ctx)) add(page, page.indexable);
   }
-  for (const p of properties) add({ path: p.path, html: renderProperty(p, ctx) });
+  for (const p of properties) add({ path: p.path, html: renderProperty(p, ctx) }, !hasEnded(p, now));
 
   return { files, sitemap: sitemapXml(sitemap), urls: sitemap.map(u => u.loc) };
 }
@@ -825,7 +855,8 @@ async function main() {
   }
   const result = renderCatalog(properties);
   writeCatalog(result);
-  console.log(`  ✓ imoveis/caixa: ${properties.length} imóveis, ${result.files.size} páginas, ${result.urls.length} no sitemap-imoveis.xml`);
+  const ended = properties.filter(p => hasEnded(p, new Date())).length;
+  console.log(`  ✓ imoveis/caixa: ${properties.length} imóveis (${ended} com venda encerrada, fora das listas), ${result.files.size} páginas, ${result.urls.length} no sitemap-imoveis.xml`);
 }
 
 if (require.main === module) main();
